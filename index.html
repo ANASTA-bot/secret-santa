@@ -99,13 +99,15 @@ button {
 
 
 <script type="module">
+
 import { db } from "./firebase.js";
 import { 
 collection,
 addDoc,
 getDocs
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-    
+
+
 let people=[];
 
 
@@ -130,6 +132,7 @@ people.map(x=>"🎄 "+x).join("<br>");
 }
 
 
+
 async function draw(){
 
 if(people.length < 2){
@@ -137,15 +140,18 @@ alert("Βάλε τουλάχιστον 2 άτομα");
 return;
 }
 
+
 let shuffled=[...people];
 
 let valid=false;
+
 
 while(!valid){
 
 shuffled.sort(()=>Math.random()-0.5);
 
 valid=true;
+
 
 for(let i=0;i<people.length;i++){
 
@@ -158,7 +164,9 @@ valid=false;
 }
 
 
+
 let results=[];
+
 
 for(let i=0;i<people.length;i++){
 
@@ -169,46 +177,67 @@ to: shuffled[i]
 
 }
 
+
+
 let drawCode = Math.random().toString(36).substring(2,8).toUpperCase();
 
+
+
 await addDoc(collection(db,"draws"),{
-    results: results,
-    money: document.getElementById("money").value,
-    code: drawCode,
-    created: new Date()
+
+results: results,
+
+money: document.getElementById("money").value,
+
+code: drawCode,
+
+created: new Date()
+
 });
 
+
+
 document.getElementById("result").innerHTML =
-"🎁 Η κλήρωση ολοκληρώθηκε!<br><br>Κωδικός κλήρωσης:<br><b>"+drawCode+"</b>";
-});
-document.getElementById("result").innerHTML =
-"🎁 Η κλήρωση ολοκληρώθηκε!";
+"🎁 Η κλήρωση ολοκληρώθηκε!<br><br>Κωδικός κλήρωσης:<br><b>"
++ drawCode +
+"</b>";
+
 
 
 console.log(results);
 
 }
+
+
+
 async function checkGift(){
 
+
 let name = document.getElementById("checkName").value.trim();
+
 let code = document.getElementById("checkCode").value.trim();
+
 
 
 let q = await getDocs(collection(db,"draws"));
 
-
 let found = null;
+
 
 
 q.forEach((doc)=>{
 
 let data = doc.data();
 
+
 if(data.code === code){
+
 found = data;
+
 }
 
 });
+
 
 
 if(!found){
@@ -221,7 +250,9 @@ return;
 }
 
 
+
 let result = found.results.find(x => x.from === name);
+
 
 
 if(!result){
@@ -234,13 +265,23 @@ return;
 }
 
 
+
 document.getElementById("giftResult").innerHTML =
-"🎁 Παίρνεις δώρο στον/στην:<br><b>"+result.to+"</b>";
+"🎁 Παίρνεις δώρο στον/στην:<br><b>"
++ result.to +
+"</b>";
 
-}    
+}
+
+
+
 window.addName = addName;
-window.draw = draw;
-</script>
 
+window.draw = draw;
+
+window.checkGift = checkGift;
+
+
+</script>
 </body>
 </html>
