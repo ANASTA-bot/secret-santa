@@ -155,10 +155,17 @@ to: shuffled[i]
 
 }
 
-await addDoc(collection(db, "draws"), {
+let drawCode = Math.random().toString(36).substring(2,8).toUpperCase();
+
+await addDoc(collection(db,"draws"),{
     results: results,
     money: document.getElementById("money").value,
-    date: new Date()
+    code: drawCode,
+    created: new Date()
+});
+
+document.getElementById("result").innerHTML =
+"🎁 Η κλήρωση ολοκληρώθηκε!<br><br>Κωδικός κλήρωσης:<br><b>"+drawCode+"</b>";
 });
 document.getElementById("result").innerHTML =
 "🎁 Η κλήρωση ολοκληρώθηκε!";
