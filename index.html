@@ -88,8 +88,9 @@ button {
 </div>
 
 
-<script>
-
+<script type="module">
+import { db } from "./firebase.js";
+    
 let people=[];
 
 
@@ -114,28 +115,27 @@ people.map(x=>"🎄 "+x).join("<br>");
 }
 
 
-function draw(){
+async function draw(){
 
-if(people.length<2){
+if(people.length < 2){
 alert("Βάλε τουλάχιστον 2 άτομα");
 return;
 }
 
-let giver=[...people];
-let receiver=[...people];
+let shuffled=[...people];
 
-let ok=false;
+let valid=false;
 
-while(!ok){
+while(!valid){
 
-receiver.sort(()=>Math.random()-0.5);
+shuffled.sort(()=>Math.random()-0.5);
 
-ok=true;
+valid=true;
 
-for(let i=0;i<giver.length;i++){
+for(let i=0;i<people.length;i++){
 
-if(giver[i]===receiver[i]){
-ok=false;
+if(people[i]===shuffled[i]){
+valid=false;
 }
 
 }
@@ -143,19 +143,23 @@ ok=false;
 }
 
 
-let text="🎁 Αποτελέσματα 🎁<br><br>";
+let results=[];
 
-for(let i=0;i<giver.length;i++){
+for(let i=0;i<people.length;i++){
 
-text += giver[i]+" ➜ "+receiver[i]+"<br>";
+results.push({
+from: people[i],
+to: shuffled[i]
+});
 
 }
 
 
-text += "<br>💰 Όριο: "+document.getElementById("money").value;
+document.getElementById("result").innerHTML =
+"🎁 Η κλήρωση ολοκληρώθηκε!";
 
 
-document.getElementById("result").innerHTML=text;
+console.log(results);
 
 }
 
