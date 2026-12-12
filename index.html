@@ -84,13 +84,27 @@ button {
 <button onclick="draw()">🎁 Κλήρωση</button>
 
 <div class="result" id="result"></div>
+<hr>
 
+<h3>🎁 Δες το δώρο σου</h3>
+
+<input id="checkName" placeholder="Το όνομά σου">
+
+<input id="checkCode" placeholder="Κωδικός κλήρωσης">
+
+<button onclick="checkGift()">🔍 Αποκάλυψη</button>
+
+<div class="result" id="giftResult"></div>
 </div>
 
 
 <script type="module">
 import { db } from "./firebase.js";
-import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { 
+collection,
+addDoc,
+getDocs
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     
 let people=[];
 
@@ -174,6 +188,56 @@ document.getElementById("result").innerHTML =
 console.log(results);
 
 }
+async function checkGift(){
+
+let name = document.getElementById("checkName").value.trim();
+let code = document.getElementById("checkCode").value.trim();
+
+
+let q = await getDocs(collection(db,"draws"));
+
+
+let found = null;
+
+
+q.forEach((doc)=>{
+
+let data = doc.data();
+
+if(data.code === code){
+found = data;
+}
+
+});
+
+
+if(!found){
+
+document.getElementById("giftResult").innerHTML =
+"❌ Δεν βρέθηκε κλήρωση";
+
+return;
+
+}
+
+
+let result = found.results.find(x => x.from === name);
+
+
+if(!result){
+
+document.getElementById("giftResult").innerHTML =
+"❌ Δεν βρέθηκε το όνομα";
+
+return;
+
+}
+
+
+document.getElementById("giftResult").innerHTML =
+"🎁 Παίρνεις δώρο στον/στην:<br><b>"+result.to+"</b>";
+
+}    
 window.addName = addName;
 window.draw = draw;
 </script>
