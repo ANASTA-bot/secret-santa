@@ -90,6 +90,7 @@ button {
 
 <script type="module">
 import { db } from "./firebase.js";
+import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     
 let people=[];
 
@@ -154,7 +155,11 @@ to: shuffled[i]
 
 }
 
-
+await addDoc(collection(db, "draws"), {
+    results: results,
+    money: document.getElementById("money").value,
+    date: new Date()
+});
 document.getElementById("result").innerHTML =
 "🎁 Η κλήρωση ολοκληρώθηκε!";
 
