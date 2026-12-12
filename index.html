@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Secret Santa 🎅</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#b30000,#0b6623);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.box {
+    background:white;
+    width:90%;
+    max-width:450px;
+    padding:25px;
+    border-radius:25px;
+    text-align:center;
+    box-shadow:0 10px 30px #0005;
+}
+
+h1 {
+    color:#b30000;
+}
+
+input {
+    width:90%;
+    padding:12px;
+    margin:8px;
+    border-radius:10px;
+    border:1px solid #ccc;
+}
+
+button {
+    background:#b30000;
+    color:white;
+    border:0;
+    padding:12px 20px;
+    border-radius:20px;
+    font-size:16px;
+    margin:5px;
+}
+
+.names {
+    margin:15px;
+    color:#166534;
+}
+
+.result {
+    margin-top:20px;
+    font-size:18px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>🎅 Secret Santa 🎁</h1>
+
+<p>💰 Όριο δώρου</p>
+<input id="money" placeholder="π.χ. 20€">
+
+<p>👥 Προσθήκη ατόμων</p>
+
+<input id="name" placeholder="Όνομα">
+
+<br>
+
+<button onclick="addName()">➕ Προσθήκη</button>
+
+<div class="names" id="names"></div>
+
+<button onclick="draw()">🎁 Κλήρωση</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+
+<script>
+
+let people=[];
+
+
+function addName(){
+
+let name=document.getElementById("name").value.trim();
+
+if(name){
+people.push(name);
+document.getElementById("name").value="";
+show();
+}
+
+}
+
+
+function show(){
+
+document.getElementById("names").innerHTML =
+people.map(x=>"🎄 "+x).join("<br>");
+
+}
+
+
+function draw(){
+
+if(people.length<2){
+alert("Βάλε τουλάχιστον 2 άτομα");
+return;
+}
+
+let giver=[...people];
+let receiver=[...people];
+
+let ok=false;
+
+while(!ok){
+
+receiver.sort(()=>Math.random()-0.5);
+
+ok=true;
+
+for(let i=0;i<giver.length;i++){
+
+if(giver[i]===receiver[i]){
+ok=false;
+}
+
+}
+
+}
+
+
+let text="🎁 Αποτελέσματα 🎁<br><br>";
+
+for(let i=0;i<giver.length;i++){
+
+text += giver[i]+" ➜ "+receiver[i]+"<br>";
+
+}
+
+
+text += "<br>💰 Όριο: "+document.getElementById("money").value;
+
+
+document.getElementById("result").innerHTML=text;
+
+}
+
+</script>
+
+</body>
+</html>
