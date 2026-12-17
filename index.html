@@ -7,10 +7,11 @@
 <title>Secret Santa 🎅</title>
 
 <style>
+
 body {
     margin:0;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg,#b30000,#0b6623);
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#b30000,#0b6623);
     min-height:100vh;
     display:flex;
     justify-content:center;
@@ -37,6 +38,7 @@ input {
     margin:8px;
     border-radius:10px;
     border:1px solid #ccc;
+    box-sizing:border-box;
 }
 
 button {
@@ -47,6 +49,11 @@ button {
     border-radius:20px;
     font-size:16px;
     margin:5px;
+    cursor:pointer;
+}
+
+button:hover {
+    opacity:.9;
 }
 
 .names {
@@ -58,73 +65,115 @@ button {
     margin-top:20px;
     font-size:18px;
 }
+
+.linkBox {
+    background:#f3f4f6;
+    padding:10px;
+    margin:10px;
+    border-radius:10px;
+    word-break:break-all;
+    font-size:14px;
+}
+
+.hidden {
+    display:none;
+}
+
 </style>
 
 </head>
 
+
 <body>
+
 
 <div class="box">
 
+
 <h1>🎅 Secret Santa 🎁</h1>
 
+
+<div id="creator">
+
+
 <p>💰 Όριο δώρου</p>
+
 <input id="money" placeholder="π.χ. 20€">
+
 
 <p>👥 Προσθήκη ατόμων</p>
 
 <input id="name" placeholder="Όνομα">
 
-<br>
 
 <button onclick="addName()">➕ Προσθήκη</button>
 
+
 <div class="names" id="names"></div>
 
-<button onclick="draw()">🎁 Κλήρωση</button>
 
-<div class="result" id="result"></div>
-<hr>
+<button onclick="createDraw()">🎁 Δημιουργία κλήρωσης</button>
 
-<h3>🎁 Δες το δώρο σου</h3>
 
-<input id="checkName" placeholder="Το όνομά σου">
+<div id="links"></div>
 
-<input id="checkCode" placeholder="Κωδικός κλήρωσης">
 
-<button onclick="checkGift()">🔍 Αποκάλυψη</button>
-
-<div class="result" id="giftResult"></div>
 </div>
 
 
+
+<div id="receiver" class="hidden">
+
+
+<h2>🎁 Το μυστικό σου δώρο</h2>
+
+
+<div id="giftResult"></div>
+
+
+</div>
+
+
+
+</div>
 <script type="module">
 
 import { db } from "./firebase.js";
-import { 
+
+import {
 collection,
 addDoc,
-getDocs
+doc,
+getDoc,
+setDoc
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 
-let people=[];
+let people = [];
+
 
 
 function addName(){
 
-let name=document.getElementById("name").value.trim();
+let name = document.getElementById("name").value.trim();
+
 
 if(name){
+
 people.push(name);
+
 document.getElementById("name").value="";
-show();
-}
+
+showNames();
 
 }
 
+}
 
-function show(){
+
+
+
+function showNames(){
 
 document.getElementById("names").innerHTML =
 people.map(x=>"🎄 "+x).join("<br>");
@@ -133,117 +182,139 @@ people.map(x=>"🎄 "+x).join("<br>");
 
 
 
-async function draw(){
+
+async function createDraw(){
+
 
 if(people.length < 2){
-alert("Βάλε τουλάχιστον 2 άτομα");
+
+alert("Χρειάζονται τουλάχιστον 2 άτομα");
+
 return;
+
 }
 
 
-let shuffled=[...people];
+
+let receivers=[...people];
 
 let valid=false;
 
 
+
 while(!valid){
 
-shuffled.sort(()=>Math.random()-0.5);
+
+receivers.sort(()=>Math.random()-0.5);
+
 
 valid=true;
 
 
 for(let i=0;i<people.length;i++){
 
-if(people[i]===shuffled[i]){
+
+if(people[i]===receivers[i]){
+
 valid=false;
-}
 
 }
 
+
+}
+
+
 }
 
 
 
-let results=[];
+let drawId =
+Math.random().toString(36).substring(2,10);
+
+
+
+let linksHTML =
+"<h3>📱 Προσωπικά links</h3>";
+
 
 
 for(let i=0;i<people.length;i++){
 
-results.push({
-from: people[i],
-to: shuffled[i]
-});
 
-}
+let token =
+Math.random().toString(36).substring(2,12);
 
 
 
-let drawCode = Math.random().toString(36).substring(2,8).toUpperCase();
+await setDoc(doc(db,"participants",token),{
 
 
+name: people[i],
 
-await addDoc(collection(db,"draws"),{
+gift: receivers[i],
 
-results: results,
+draw: drawId
 
-money: document.getElementById("money").value,
-
-code: drawCode,
-
-created: new Date()
 
 });
 
 
 
-document.getElementById("result").innerHTML =
-"🎁 Η κλήρωση ολοκληρώθηκε!<br><br>Κωδικός κλήρωσης:<br><b>"
-+ drawCode +
-"</b>";
+let link =
+window.location.origin +
+window.location.pathname +
+"?token="+token;
 
 
 
-console.log(results);
+linksHTML +=
+
+"<div class='linkBox'>"+
+"🎄 "+people[i]+"<br>"+
+link+
+"</div>";
+
+
 
 }
 
 
 
-async function checkGift(){
+await setDoc(doc(db,"draws",drawId),{
 
+money:
+document.getElementById("money").value,
 
-let name = document.getElementById("checkName").value.trim();
-
-let code = document.getElementById("checkCode").value.trim();
-
-
-
-let q = await getDocs(collection(db,"draws"));
-
-let found = null;
-
-
-
-q.forEach((doc)=>{
-
-let data = doc.data();
-
-
-if(data.code === code){
-
-found = data;
-
-}
+created:
+new Date()
 
 });
 
 
 
-if(!found){
+document.getElementById("links").innerHTML =
+linksHTML;
 
-document.getElementById("giftResult").innerHTML =
-"❌ Δεν βρέθηκε κλήρωση";
+
+}
+
+
+
+
+async function openGift(){
+
+
+let params =
+new URLSearchParams(window.location.search);
+
+
+
+let token =
+params.get("token");
+
+
+
+if(!token){
 
 return;
 
@@ -251,14 +322,12 @@ return;
 
 
 
-let result = found.results.find(x => x.from === name);
+let snap =
+await getDoc(doc(db,"participants",token));
 
 
 
-if(!result){
-
-document.getElementById("giftResult").innerHTML =
-"❌ Δεν βρέθηκε το όνομα";
+if(!snap.exists()){
 
 return;
 
@@ -266,22 +335,35 @@ return;
 
 
 
+let data=snap.data();
+
+
+
+document.getElementById("creator").classList.add("hidden");
+
+document.getElementById("receiver").classList.remove("hidden");
+
+
+
 document.getElementById("giftResult").innerHTML =
-"🎁 Παίρνεις δώρο στον/στην:<br><b>"
-+ result.to +
+
+"🎁 Πρέπει να πάρεις δώρο στον/στην:<br><br><b>"
++
+data.gift
++
 "</b>";
 
 }
 
 
 
-window.addName = addName;
+window.addName=addName;
 
-window.draw = draw;
+window.createDraw=createDraw;
 
-window.checkGift = checkGift;
+
+
+openGift();
 
 
 </script>
-</body>
-</html>
